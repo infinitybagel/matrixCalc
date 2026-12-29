@@ -1,0 +1,7 @@
+# compiled programs
+*.exe
+*.out
+*.o
+
+# editor settings
+.vscode/
