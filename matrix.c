@@ -5,7 +5,13 @@
 to do basic matrix manipulations like 
 - matrix addition and subtraction
 - scalar multiplication and matrix multiplication
-- row reduced and row reduced echelon form
+- matrix exponentiation
+and eventually:
+- row echelon and reduced row echelon form
+- solving systems of equations
+- determinant and inverse
+- negative powers, using the inverse
+- reading matrices from the user, with a menu
 */
 
 #include <stdio.h>
@@ -368,26 +374,23 @@ int mtrxPower(const matrix *A, int k, matrix *out){
         return 0;
     }
 
+    // A^0 = I
     *out = identity(A->rows);
     if(out->data == NULL){
         return 0;
     }
+    
+    matrix next = {0, 0, NULL};
 
-    // A^0 = I
-    if(k == 0){
-        return 1;
-    }
-
-    matrix next = identity(A->rows);
-    if(k > 0){
-        for(int i = 0; i < k; i++){
-            mtrxMult(out, A, &next);
+    for(int i = 0; i < k; i++){
+        if(!mtrxMult(out, A, &next)){
             freeMatrix(out);
-            *out = next;
+            return 0;
         }
-        return 1;
+        freeMatrix(out);
+        *out = next;
     }
-
+    return 1;
 }
 
 void fillMatrix(matrix *A, const double values[]){
@@ -550,27 +553,46 @@ void testEquals(){
 
 void testPower(){
     double aVals[] = {1, 2, -2, 1};
+    double a2Vals[] = {-3, 4, -4, -3}; // A^2
     double bVals[] = {0, 0, 1, 1, 2, 3};
 
     int ok = 0;
 
+    matrix I = identity(2);
+
     matrix A = createMatrix(2, 2);
     fillMatrix(&A, aVals);
+
+    matrix Asquared = createMatrix(2, 2);
+    fillMatrix(&Asquared, a2Vals);
 
     matrix B = createMatrix(3, 2);
     fillMatrix(&B, bVals);
 
     matrix out = {0, 0, NULL};
 
-    for(int i = 0; i < 3; i++){
-        ok = mtrxPower(&A, i, &out);
-        check("A^%d", ok);
-        freeMatrix(&out);
-    }
+    ok = mtrxPower(&A, -1, &out);
+    check("cannot calculate negative powers right now", ok == 0);
+    freeMatrix(&out);
 
-    ok = mtrxPower(&B, 2, &out);
+    ok = mtrxPower(&A, 0, &out);
+    check("A^0 = I", ok && mtrxEquals(&out, &I, 1e-9));
+    freeMatrix(&out);
+
+    ok = mtrxPower(&A, 1, &out);
+    check("A^1 = A", ok && mtrxEquals(&out, &A, 1e-9));
+    freeMatrix(&out);
+
+    ok = mtrxPower(&A, 2, &out);
+    check("A^2 is correct", ok && mtrxEquals(&out, &Asquared, 1e-9));
+    freeMatrix(&out);
+
+    ok = mtrxPower(&B, 1, &out);
     check("B cannot be raised to any power", ok == 0);
+    freeMatrix(&out);
 
+    freeMatrix(&I);
     freeMatrix(&A);
+    freeMatrix(&Asquared);
     freeMatrix(&B);
 }
