@@ -25,13 +25,21 @@ You need a C compiler such as `gcc`.
 ```
 git clone https://github.com/infinitybagel/matrixCalc.git
 cd matrixCalc
-gcc -Wall -Wextra matrix.c -o matrix -lm
-./matrix
+gcc -Wall -Wextra main.c matrix.c -o calc -lm
+./calc
 ```
 
-On Windows, run `.\matrix.exe` instead of `./matrix`.
+On Windows, run `.\calc.exe` instead of `./calc`.
 
 Each test prints `PASS` or `FAIL`. The last line shows how many `malloc` calls were never freed, which should be 0 when nothing leaks.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `matrix.h` | the `matrix` struct and function prototypes |
+| `matrix.c` | the matrix functions and their tests |
+| `main.c` | the program |
 
 ## How it works
 

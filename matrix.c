@@ -1,147 +1,9 @@
-//Aaron Arnold
-//linear algebra calculator using C
-
-/*this program defines the matrix struct and allows users
-to do basic matrix manipulations like 
-- matrix addition and subtraction
-- scalar multiplication and matrix multiplication
-- matrix exponentiation
-and eventually:
-- row echelon and reduced row echelon form
-- solving systems of equations
-- determinant and inverse
-- negative powers, using the inverse
-- reading matrices from the user, with a menu
-*/
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 
-typedef struct {
-    int rows, cols;
-    double **data;
-} matrix;
-
-int allocCount = 0;                        // count how many malloc() and free() used
-
-matrix createMatrix(int rows, int cols);   // every entry starts at 0
-
-void freeMatrix(matrix *A);                // also sets data to NULL
-
-matrix copyMatrix(const matrix *A);        // a deep copy
-
-matrix identity(int n);                    // create an identity matrix of size n x n
-
-void printMatrix(const matrix *A);         // print the matrix MATLAB style
-
-int isSquare(const matrix *A);             // return 1 if matrix is square, 0 if not
-
-int readInt(int min, int max);             // ensure that we get a valid integer input
-
-int mtrxEquals(const matrix *A, const matrix *B, double tol); // compare matrices: return 1 if they are the exact same, 0 if not
-
-int mtrxAdd(const matrix *A, const matrix *B, matrix *out); // try to add two matrices; return 1 and the sum if the matrices have equal sizes, 0 and no output if not
-
-int mtrxSub(const matrix *A, const matrix *B, matrix *out); // try to subtract two matrices; return 1 and the difference if the matrices have equal sizes, 0 and no output if not
-
-matrix scalarMult(const matrix *A, double scalar); // multiply the given matrix by a given scalar number and return the new matrix
-
-matrix transpose(const matrix *A);         // transpose a matrix
-
-int mtrxMult(const matrix *A, const matrix *B, matrix *out); // try to multiply two matrices; return 1 and the product if the matrices satisfy the rules for matrix multiplication, return 0 if the two matrices cannot be multiplied
-
-int mtrxPower(const matrix *A, int k, matrix *out); // try to multiply a matrix by itself k times; return 1 and the result if the matrix is square, return 0 if the matrix is rectangular and therefore cannot be raised to a power
-
-void fillMatrix(matrix *A, const double values[]); // fills a matrix from a normal array
-
-void check(const char *name, int passed);  // quickly test a function/operation
-
-void runTests();                           // test new functions directly, no input from user needed
-
-void testTranspose();
-
-void testAdd();
-
-void testSub();
-
-void testMult();
-
-void testEquals();
-
-void testPower();
-
-int main(){
-
-    runTests();
-
-    /*
-    int n, m;
-
-    printf("Number of rows: ");
-    n = readInt(1, 1000);
-    printf("Number of columns: ");
-    m = readInt(1, 1000);
-
-    matrix A = createMatrix(n, m);
-    if(A.data == NULL){
-        return 1;
-    }
-    A.data[0][0] = 7;
-
-    printf("A = \n");
-    printMatrix(&A);
-
-    matrix I = identity(3);
-    if(I.data == NULL){
-        freeMatrix(&A);
-        return 1;
-    }
-
-    printf("I = \n");
-    printMatrix(&I);
-
-    int Square = isSquare(&A);
-    if(Square == 1){
-        printf("Matrix A is a square matrix.\n");
-    }
-    else{printf("Matrix A is not a square matrix.\n");}
-
-    Square = isSquare(&I);
-    if(Square == 1){
-        printf("The identity matrix is always a square matrix.\n");
-    }
-
-
-    //matrix B = A; 
-    // we cannot simply create a new matrix equal to A, 
-    // this would make B and A share pointers to the same address
-    // freeing A and B would cause undefined behavior 
-    // because we're trying to free the same memory block twice
-    matrix B = copyMatrix(&A);
-    if(B.data == NULL){
-        freeMatrix(&A);
-        freeMatrix(&I);
-        return 1;
-    }
-
-    B.data[0][0] = 2.5;
-
-    printf("B = \n");
-    printMatrix(&B);
-
-    printf("A = \n");
-    printMatrix(&A);
-
-    freeMatrix(&A);
-    freeMatrix(&B);
-    freeMatrix(&I);
-    */
-
-    printf("mallocs still in use: %d", allocCount);
-
-    return 0;
-}
+#include "matrix.h"
+int allocCount = 0;
 
 int readInt(int min, int max){
     int n = 0; //user input
@@ -380,6 +242,7 @@ int mtrxPower(const matrix *A, int k, matrix *out){
         return 0;
     }
     
+    //TODO: use repeated squaring to calculate large powers with fewer multiplications (A^8 = ((A^2)^2)^2)
     matrix next = {0, 0, NULL};
 
     for(int i = 0; i < k; i++){
